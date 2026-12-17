@@ -32,7 +32,7 @@
     "tailwindcss": "^4.3.0",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.72.1",
-    "vite": "^8.3.5",
+    "vite": "^8.4.4",
     "vite-imagetools": "^12.0.1"
   }
 }

@@ -10,7 +10,7 @@ change. A release without one is additive: an app updates with
 `lidza update --migrate`. `docs/versioning.md` defines the public API
 these rules cover.
 
-## Unreleased
+## v0.1.142 (2026-12-27)
 
 - `serde_json` 1.0.157 and `serde` 1.0.230 in the core crate, the media
   and geo packs and the reference app (security: RUSTSEC-2026-0649, 0650,

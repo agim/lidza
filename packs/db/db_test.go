@@ -178,10 +178,17 @@ func TestDropTestDatabase(t *testing.T) {
 	if err := DropTestDatabase(ctx, url); err != nil {
 		t.Fatal(err)
 	}
-	admin, _ := Open(ctx, Config{URL: base, MaxConns: 1, ConnectTimeout: 2 * time.Second})
+	// The maintenance database, as EnsureDatabase uses: the base test
+	// database may not exist yet.
+	admin, err := Open(ctx, Config{URL: strings.Replace(base, "/"+pc.ConnConfig.Database, "/postgres", 1), MaxConns: 1, ConnectTimeout: 2 * time.Second})
+	if err != nil {
+		t.Fatal(err)
+	}
 	defer admin.Close()
 	var exists bool
-	admin.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM pg_database WHERE datname = 'lidza_droptest_test')`).Scan(&exists)
+	if err := admin.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM pg_database WHERE datname = 'lidza_droptest_test')`).Scan(&exists); err != nil {
+		t.Fatal(err)
+	}
 	if exists {
 		t.Fatal("not dropped")
 	}

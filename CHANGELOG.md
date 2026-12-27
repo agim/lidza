@@ -24,6 +24,9 @@ these rules cover.
   checkout and a fork do not either (`docs/versioning.md`).
 - `lidza dev` stops generating and the MCP tools refuse, saying to
   restart, once `go.mod` pins another release than they started with.
+- Go 1.27.5 in the framework's and the reference app's `go` line and
+  `golang.org/x/net` v0.64.0 (security: GO-2026-7037, 7038, 7039, 7049,
+  7051, 7052), so `lidza new` and `lidza update` write 1.27.5 for apps.
 
 ## v0.1.140 (2026-11-22)
 

@@ -362,8 +362,9 @@ lidza build && ./bin/demo                   # one binary, Node not running
 
 ## Release toolchain security floor
 
-Release builds require Go1.27.4 or newer (GO-2026-6859; before it
+Release builds require Go1.27.5 or newer (GO-2026-7037, 7038, 7039, 7049,
+7051 and 7052 in the standard library; before them GO-2026-6859 and
 GO-2026-6809, compromised intermediate certificate distrust). The module's
-`go` line selects Go1.27.4; CI follows go.mod. The host inventory above is historical, not
+`go` line selects Go1.27.5; CI follows go.mod. The host inventory above is historical, not
 evidence that an operator host has already upgraded. Go toolchain auto-selection
 fetches the pinned official toolchain where the installed compiler is older.

@@ -10,7 +10,7 @@ change. A release without one is additive: an app updates with
 `lidza update --migrate`. `docs/versioning.md` defines the public API
 these rules cover.
 
-## Unreleased
+## v0.1.141 (2026-12-27)
 
 - `lidza` runs the CLI release an app's `go.mod` pins, so apps on
   different releases work side by side and each updates at its own pace.

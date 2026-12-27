@@ -74,6 +74,10 @@ Commands:
   snippet  print a file of the reference app (examples/notes): auth routes, an owned resource, a page, tests, a tool
   mcp      serve routes, context, diagnostics, dev logs, the API and the guide's recipes over MCP on stdio
   version  print the framework version
+
+In an app, a command runs the CLI release its go.mod pins, installed on
+first use; LIDZA_TOOLCHAIN=local keeps this one. new, update, doctor and
+version are always this CLI's.
 `
 
 func main() {
@@ -83,6 +87,11 @@ func main() {
 	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
+	// Before anything else: the environment and arguments go on untouched.
+	if err := switchCLI(ctx, os.Args[1:]); err != nil {
+		fmt.Fprintln(os.Stderr, "lidza:", err)
+		os.Exit(1)
+	}
 	// The CLI works on a development checkout: it reads .env.dev and the
 	// credentials' dev: section, never production's (a sealed production
 	// DATABASE_URL). lidza test and verify set test; ship resolves
@@ -154,6 +163,10 @@ func main() {
 		err = runMCP(ctx, args)
 	case "version", "--version", "-v":
 		fmt.Println("lidza", version.String())
+		// On stderr: scripts read the one line above.
+		if v := pinnedCLI("."); v != "" {
+			fmt.Fprintf(os.Stderr, "this app pins %s: its commands run that CLI\n", v)
+		}
 	case "help", "--help", "-h":
 		fmt.Print(usage)
 	default:

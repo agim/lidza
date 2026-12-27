@@ -10,6 +10,21 @@ change. A release without one is additive: an app updates with
 `lidza update --migrate`. `docs/versioning.md` defines the public API
 these rules cover.
 
+## Unreleased
+
+- `lidza` runs the CLI release an app's `go.mod` pins, so apps on
+  different releases work side by side and each updates at its own pace.
+  A missing release is installed once into the user's cache directory;
+  if that fails the command stops. Before, one installed CLI served only
+  the apps on its own release and the rest failed with "framework module
+  does not match CLI". Every project command runs on the app's release,
+  so one added later is there once the app is updated.
+  `LIDZA_TOOLCHAIN=local` keeps the installed CLI. `new`, `update`,
+  `doctor` and `version` do not switch; a source-built CLI, a local
+  checkout and a fork do not either (`docs/versioning.md`).
+- `lidza dev` stops generating and the MCP tools refuse, saying to
+  restart, once `go.mod` pins another release than they started with.
+
 ## v0.1.140 (2026-11-22)
 
 - Go 1.27.4 in the framework's and the reference app's `go` line

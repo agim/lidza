@@ -17,6 +17,7 @@ import (
 	"github.com/mark3labs/mcp-go/mcp"
 	"github.com/mark3labs/mcp-go/server"
 
+	"github.com/agim/lidza/internal/pin"
 	"github.com/agim/lidza/pkg/config"
 	"github.com/agim/lidza/pkg/devserver"
 	"github.com/agim/lidza/pkg/inspect"
@@ -63,7 +64,7 @@ func New(dir string, cfg *config.Config) *Server {
 		server.WithResourceCapabilities(false, true),
 		server.WithPromptCapabilities(true),
 		server.WithInstructions(instructions),
-		server.WithToolHandlerMiddleware(staleGuard()),
+		server.WithToolHandlerMiddleware(staleGuard(dir)),
 		server.WithToolFilter(annotate),
 	)
 	srv := &Server{MCPServer: s, dir: dir, cfg: cfg, packs: newGroup(s), app: newGroup(s), recipes: newGroup(s), stamps: map[string]time.Time{}}
@@ -281,14 +282,19 @@ var executable = os.Executable
 // one this server runs (lidza update replaced it): the old server would
 // answer from the old release and regenerate files with its templates,
 // which the new CLI then rewrites. The agent reconnects the server, or
-// uses the CLI in a shell until then.
-func staleGuard() server.ToolHandlerMiddleware {
+// uses the CLI in a shell until then. The same holds once go.mod pins
+// another release than the one this server was started for.
+func staleGuard(dir string) server.ToolHandlerMiddleware {
+	moved := pin.Moved(dir)
 	exe, err := executable()
 	stamp := exeStamp(exe)
 	return func(next server.ToolHandlerFunc) server.ToolHandlerFunc {
 		return func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 			if err == nil && stamp != "" && exeStamp(exe) != stamp {
 				return mcp.NewToolResultError("the lidza CLI was updated on disk since this MCP server started (it runs " + version.String() + "): reconnect the lidza MCP server (Claude Code: /mcp, then lidza, Reconnect) before using its tools; until then run the lidza CLI in a shell"), nil
+			}
+			if v := moved(); v != "" {
+				return mcp.NewToolResultError("this app's go.mod now pins " + v + " and this MCP server runs " + version.String() + ": reconnect the lidza MCP server (Claude Code: /mcp, then lidza, Reconnect) before using its tools; until then run the lidza CLI in a shell"), nil
 			}
 			return next(ctx, req)
 		}

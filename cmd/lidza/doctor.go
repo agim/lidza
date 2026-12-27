@@ -112,6 +112,12 @@ func runDoctor(ctx context.Context, args []string) error {
 				note("framework module: " + mod)
 			case mod == version.String():
 				ok("framework module " + mod + " matches the CLI")
+			case pinnedCLI(abs) == mod:
+				how := "installed on first use"
+				if exe, err := cachedCLI(mod); err == nil && isExecutable(exe) {
+					how = exe
+				}
+				ok("framework module " + mod + "; this CLI is " + version.String() + " and runs the app's commands with " + mod + " (" + how + ")")
 			default:
 				fix := "lidza update (both to the newest release) or lidza update --cli-only --to " + mod
 				if d := frameworkDrift(abs); d != nil {

@@ -260,12 +260,14 @@ commit it before pulling again: `lidza update --commit` does, through
 the pre-commit hook.
 
 In a team, one person (or one session) makes the project update and
-merges it; everyone else runs `git pull`, then `lidza update --cli-only`
-for the matching CLI (`--to <version>` when the app is not on the newest
-release). Until the CLI matches the version `go.mod` pins, the commands
-that write files say so up front and leave the agent files (`AGENTS.md`,
-the guide, the skills) as the repository has them, and `lidza verify`
-(the pre-commit hook) stops a commit; `lidza doctor` lists it too. What changed is in the
+merges it; everyone else runs `git pull`: `lidza` runs the release
+`go.mod` pins, installing it on first use, whatever release is installed
+(`docs/versioning.md`, "The CLI an app runs"). With
+`LIDZA_TOOLCHAIN=local` it does not: until the installed CLI matches
+(`lidza update --cli-only --to <version>`), the commands that write files
+say so up front and leave the agent files (`AGENTS.md`, the guide, the
+skills) as the repository has them, and `lidza verify` (the pre-commit
+hook) stops a commit. What changed is in the
 framework's `CHANGELOG.md`.
 
 ## Resources

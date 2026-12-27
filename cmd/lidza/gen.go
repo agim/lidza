@@ -11,10 +11,9 @@ import (
 	"slices"
 	"strings"
 
-	"golang.org/x/mod/modfile"
-	"golang.org/x/mod/module"
 	"golang.org/x/mod/semver"
 
+	"github.com/agim/lidza/internal/pin"
 	"github.com/agim/lidza/pkg/brief"
 	"github.com/agim/lidza/pkg/config"
 	"github.com/agim/lidza/pkg/crud"
@@ -161,39 +160,16 @@ func generateAll(dir string, cfg *config.Config, out io.Writer) error {
 func generationVersion(dir, cli string) error {
 	// Unreleased framework development: a CLI built from source carries a
 	// pseudo-version (go build stamps one), not a release tag.
-	if !semver.IsValid(cli) || module.IsPseudoVersion(cli) {
+	if !pin.IsRelease(cli) {
 		return nil
 	}
-	path := filepath.Join(dir, "go.mod")
-	data, err := os.ReadFile(path)
-	if errors.Is(err, os.ErrNotExist) {
-		return nil
-	}
+	p, err := pin.Read(dir)
 	if err != nil {
 		return err
 	}
-	mod, err := modfile.Parse(path, data, nil)
-	if err != nil {
-		return err
-	}
-	var project string
-	for _, req := range mod.Require {
-		if req.Mod.Path == version.ModulePath {
-			project = req.Mod.Version
-			break
-		}
-	}
-	if project == "" {
+	project := p.Version
+	if project == "" || p.Local {
 		return nil
-	}
-	for _, rep := range mod.Replace {
-		if rep.Old.Path == version.ModulePath && (rep.Old.Version == "" || rep.Old.Version == project) {
-			if rep.New.Version == "" { // An explicit local framework checkout.
-				return nil
-			}
-			project = rep.New.Version
-			break
-		}
 	}
 	if semver.Compare(cli, project) != 0 {
 		return fmt.Errorf("framework module %s does not match CLI %s; generation stopped before rewriting pack schemas. Install the matching CLI: go install %s/cmd/lidza@%s (or update the app and CLI together with lidza update)", project, cli, version.ModulePath, project)

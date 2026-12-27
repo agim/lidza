@@ -4,6 +4,27 @@ Līdza is released as git tags `vX.Y.Z` (`scripts/release.sh`). An app's
 `go.mod` and the CLI it runs carry the same version; `lidza update`
 moves both forward, never back.
 
+## The CLI an app runs
+
+One machine can hold apps on different releases, and each is updated at
+its own pace. In a project (the current directory, or `--dir`), `lidza`
+reads the release `go.mod` pins and, when it is another one, runs that
+release's CLI in its place, with the same arguments. The first time, it
+installs it with `go install` into the user's cache directory
+(`lidza/versions/<version>`; `~/.cache` on Linux, `~/Library/Caches` on
+macOS); the directory can be deleted at any time. When the install fails
+(offline), the command stops; it never runs on another release.
+
+- `new`, `update`, `doctor` and `version` are always the installed CLI's.
+  `doctor` and `version` name the app's release when it differs.
+- A CLI built from source, and an app whose `go.mod` replaces the
+  framework with a local checkout or a fork, never switch.
+- `LIDZA_TOOLCHAIN=local` turns it off: the installed CLI runs, and
+  refuses to generate for an app on another release.
+- `lidza dev` and `lidza mcp` keep the release they started with. When
+  `go.mod` moves to another one, `lidza dev` stops generating and the MCP
+  tools refuse, both saying to restart.
+
 ## Public API
 
 A change to any of these can break an app, so it follows the rules

@@ -10,6 +10,7 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/agim/lidza/internal/pin"
 	"github.com/agim/lidza/pkg/config"
 	"github.com/agim/lidza/pkg/devserver"
 	"github.com/agim/lidza/pkg/mcpserver"
@@ -115,10 +116,19 @@ func runDev(ctx context.Context, args []string) error {
 	// so it stops generating and says to restart.
 	exe, _ := os.Executable()
 	exeStamp := fileStamp(exe)
+	moved := pin.Moved(cfg.Dir)
 	stale := false
 	cliChanged := func() bool {
-		if stale || exe == "" || fileStamp(exe) == exeStamp {
-			return stale
+		if stale {
+			return true
+		}
+		if v := moved(); v != "" {
+			stale = true
+			fmt.Fprintf(out, "[lidza] go.mod now pins %s; this dev server is %s and stops generating: stop it and run lidza dev again\n", v, version.String())
+			return true
+		}
+		if exe == "" || fileStamp(exe) == exeStamp {
+			return false
 		}
 		stale = true
 		fmt.Fprintf(out, "[lidza] the lidza CLI changed on disk (lidza update?); this dev server is %s and stops generating: stop it and run lidza dev again\n", version.String())

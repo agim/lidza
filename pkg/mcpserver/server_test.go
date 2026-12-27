@@ -13,6 +13,7 @@ import (
 
 	"github.com/agim/lidza/pkg/config"
 	"github.com/agim/lidza/pkg/inspect"
+	"github.com/agim/lidza/pkg/version"
 )
 
 func TestServer(t *testing.T) {
@@ -327,6 +328,30 @@ func TestStaleServer(t *testing.T) {
 	res, err := c.CallTool(ctx, req)
 	if err != nil || !res.IsError || !strings.Contains(mcp.GetTextFromContent(res.Content[0]), "reconnect") {
 		t.Fatalf("after the update: %v %+v", err, res)
+	}
+}
+
+// The app moved to another release (lidza update, a pull) while the
+// server of the old one runs.
+func TestStaleGuardOnMovedPin(t *testing.T) {
+	old := version.Version
+	version.Version = "v0.1.1"
+	t.Cleanup(func() { version.Version = old })
+	dir := t.TempDir()
+	mod := func(v string) {
+		os.WriteFile(filepath.Join(dir, "go.mod"), []byte("module demo\n\nrequire github.com/agim/lidza "+v+"\n"), 0o644)
+	}
+	mod("v0.1.1")
+	call := staleGuard(dir)(func(context.Context, mcp.CallToolRequest) (*mcp.CallToolResult, error) {
+		return mcp.NewToolResultText("ran"), nil
+	})
+	if res, err := call(context.Background(), mcp.CallToolRequest{}); err != nil || res.IsError {
+		t.Fatalf("before: %v %+v", err, res)
+	}
+	mod("v0.1.2")
+	res, err := call(context.Background(), mcp.CallToolRequest{})
+	if err != nil || !res.IsError || !strings.Contains(mcp.GetTextFromContent(res.Content[0]), "now pins v0.1.2") {
+		t.Fatalf("after: %v %+v", err, res)
 	}
 }
 

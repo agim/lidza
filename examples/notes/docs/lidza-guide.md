@@ -116,7 +116,7 @@ import package `main`. Preserve its tests and behavior during the move:
 | `lidza pack scaffold <name>` | creates `packs/<name>` with a crate and an example capability; `lidza pack build` compiles it. |
 | `lidza db migrate\|rollback\|status [--production]`, `lidza db new "<description>"` | applies `db/migrations` (db pack, `DATABASE_URL` from `.env`); `new` writes a hand-written (data) migration that `lidza gen` never touches. `migrate` and `rollback` refuse a database on another host (not a Unix socket, `localhost` or a loopback address) unless `--production` is given; the MCP tools never pass it. |
 | `lidza benchmark [--vus 500] [--duration 1m]` | runs `benchmarks/scale_test.js` with k6 against the running app; heap and goroutines must stay flat. |
-| `lidza version` | prints the framework version. |
+| `lidza version` | prints the installed CLI's version. In the app, commands run the release `go.mod` pins, installed on first use (`LIDZA_TOOLCHAIN=local` keeps the installed one). |
 | `go test ./...` | Go tests. |
 | `npm run check` | frontend type check and lint (`tsc --noEmit && eslint src`; `jsx-a11y` violations are errors). |
 

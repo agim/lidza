@@ -10,6 +10,19 @@ change. A release without one is additive: an app updates with
 `lidza update --migrate`. `docs/versioning.md` defines the public API
 these rules cover.
 
+## Unreleased
+
+- `serde_json` 1.0.157 and `serde` 1.0.230 in the core crate, the media
+  and geo packs and the reference app (security: RUSTSEC-2026-0649, 0650,
+  0659; the earlier `serde` was yanked). New apps and packs start with
+  them. An app that has the media or geo pack, or a crate of its own,
+  owns its lock file: run `cargo update -p serde_json -p serde` in
+  `packs/<name>/rust`, then `lidza pack build <name>`.
+- `scripts/security.sh` runs every vulnerability scan of the framework
+  (Go with its standard library, Rust, npm); `scripts/release.sh` uses it,
+  and fetches the pinned `cargo-deny` for the run where it is missing, so
+  a release no longer goes out with the Rust scan skipped.
+
 ## v0.1.141 (2026-12-27)
 
 - `lidza` runs the CLI release an app's `go.mod` pins, so apps on

@@ -2,12 +2,13 @@
 # Known vulnerabilities in what Līdza ships: scripts/security.sh
 #
 # Go: govulncheck, the standard library included (fixed by a newer `go`
-# line in go.mod), for the code Līdza calls. Rust: cargo deny (RustSec
+# line in go.mod), for the code Līdza calls, and the modules GitHub has an
+# open alert for. Rust: cargo deny (RustSec
 # advisories, yanked crates, licenses, bans, sources). npm: the reference
 # app's lock file, printed as a warning only, since no release ships it.
 #
 # Exit 0: clean. 1: something to upgrade. 2: a scan could not run
-# (offline), so nothing is known. scripts/release.sh stops on 1.
+# (offline, no gh login), so not all is known. scripts/release.sh stops on 1.
 set -u
 cd "$(dirname "$0")/.."
 GOVULNCHECK_VERSION=${GOVULNCHECK_VERSION:-v1.9.0}
@@ -25,6 +26,30 @@ if ! out=$(go run golang.org/x/vuln/cmd/govulncheck@"$GOVULNCHECK_VERSION" ./...
 	*"affected by"*) echo "$out" | grep -E '^Vulnerability|^ {4}(Found|Fixed) in|^Your code'; found=1 ;;
 	*) echo "could not run: $(echo "$out" | tail -3)"; unknown=1 ;;
 	esac
+fi
+
+# GitHub's advisories reach Dependabot days before Go's database at times.
+# An alert stays open until its fix is pushed, so the version go.mod has
+# now decides. Needs gh and access to the repository's alerts.
+echo "Go: GitHub's open alerts"
+if alerts=$(gh api --paginate "repos/{owner}/{repo}/dependabot/alerts?state=open&ecosystem=go&per_page=100" \
+	--jq '.[] | [.dependency.package.name, .dependency.manifest_path, (.security_vulnerability.first_patched_version.identifier // "none"), .security_advisory.ghsa_id] | @tsv' 2>/dev/null); then
+	while read -r mod manifest fixed id; do
+		[ -n "$mod" ] || continue
+		have=$(cd "$(dirname "$manifest")" && go list -m -f '{{.Version}}' "$mod" 2>/dev/null) || continue
+		have=${have#v}
+		if [ "$fixed" = none ]; then
+			echo "$id: $mod $have ($manifest) has no fix yet"
+		elif [ "$(printf '%s\n%s\n' "$fixed" "$have" | sort -V | head -1)" != "$fixed" ]; then
+			echo "$id: $mod $have ($manifest), fixed in $fixed"
+			found=1
+		fi
+	done <<ALERTS
+$alerts
+ALERTS
+else
+	echo "could not run: gh cannot read the repository's alerts"
+	unknown=1
 fi
 
 echo "Rust: cargo deny"

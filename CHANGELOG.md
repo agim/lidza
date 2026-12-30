@@ -10,6 +10,16 @@ change. A release without one is additive: an app updates with
 `lidza update --migrate`. `docs/versioning.md` defines the public API
 these rules cover.
 
+## Unreleased
+
+- OpenTelemetry 1.48.0 (security, for apps that export traces):
+  a request with malformed text could drop a whole batch of traces
+  (GHSA-49pp-h3pg-v763), a throttling collector could block exports
+  (GHSA-fjhj-hvgg-j937), and a malformed `OTEL_EXPORTER_OTLP_HEADERS`
+  could put its credentials in the log (GHSA-g3pw-h497-xqr9).
+- `scripts/security.sh` also reads GitHub's open alerts for the Go
+  modules, which can come before Go's own database has them.
+
 ## v0.1.142 (2026-12-27)
 
 - `serde_json` 1.0.157 and `serde` 1.0.230 in the core crate, the media

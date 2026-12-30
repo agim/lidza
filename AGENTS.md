@@ -111,10 +111,10 @@ Working agreements (Agim's standing decisions):
   it. A failure it reports later is fixed like any other bug.
 - Security advisories are watched, not met at release time: run
   `scripts/security.sh` when starting work here and in the scheduled
-  daily check. It covers the Go standard library too, which Dependabot
-  does not: that is fixed by raising the `go` line in `go.mod` and
-  `examples/notes/go.mod` (then `docs/environment.md`, "Release toolchain
-  security floor"). A finding is a fix like any other: upgrade, run the
+  daily check. It covers GitHub's open alerts for the Go modules, and
+  the Go standard library, which Dependabot does not: that is fixed by
+  raising the `go` line in `go.mod` and `examples/notes/go.mod` (then
+  `docs/environment.md`, "Release toolchain security floor"). A finding is a fix like any other: upgrade, run the
   local gate, note the advisory ids in the changelog, release, report.
   Each app then takes it with its own `lidza update`.
 - Decisions for Agim come as brief-style interview questions: each with

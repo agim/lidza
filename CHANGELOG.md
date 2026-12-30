@@ -10,7 +10,7 @@ change. A release without one is additive: an app updates with
 `lidza update --migrate`. `docs/versioning.md` defines the public API
 these rules cover.
 
-## Unreleased
+## v0.1.143 (2026-12-30)
 
 - OpenTelemetry 1.48.0 (security, for apps that export traces):
   a request with malformed text could drop a whole batch of traces
